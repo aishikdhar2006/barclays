@@ -21,6 +21,7 @@ import java.util.Objects;
 
 import org.springframework.core.style.ToStringCreator;
 import org.springframework.samples.petclinic.model.Person;
+import org.springframework.samples.petclinic.system.ResourceNotFoundException;
 import org.springframework.util.Assert;
 
 import jakarta.persistence.CascadeType;
@@ -167,8 +168,9 @@ public class Owner extends Person {
 		Assert.notNull(visit, "Visit must not be null!");
 
 		Pet pet = getPet(petId);
-
-		Assert.notNull(pet, "Invalid Pet identifier!");
+		if (pet == null) {
+			throw new ResourceNotFoundException("Pet with id " + petId + " not found for owner with id " + getId());
+		}
 
 		pet.addVisit(visit);
 	}
