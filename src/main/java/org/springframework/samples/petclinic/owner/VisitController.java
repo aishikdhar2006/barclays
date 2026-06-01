@@ -17,8 +17,9 @@ package org.springframework.samples.petclinic.owner;
 
 import java.time.LocalDate;
 import java.util.Map;
-import java.util.Optional;
 
+import org.springframework.samples.petclinic.utility.BinderHelper;
+import org.springframework.samples.petclinic.utility.EntityLookupUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
@@ -50,7 +51,7 @@ class VisitController {
 
 	@InitBinder
 	public void setAllowedFields(WebDataBinder dataBinder) {
-		dataBinder.setDisallowedFields("id", "*.id");
+		BinderHelper.setDisallowedIdFields(dataBinder);
 	}
 
 	/**
@@ -63,9 +64,7 @@ class VisitController {
 	@ModelAttribute("visit")
 	public Visit loadPetWithVisit(@PathVariable("ownerId") int ownerId, @PathVariable("petId") int petId,
 			Map<String, Object> model) {
-		Optional<Owner> optionalOwner = owners.findById(ownerId);
-		Owner owner = optionalOwner.orElseThrow(() -> new IllegalArgumentException(
-				"Owner not found with id: " + ownerId + ". Please ensure the ID is correct "));
+		Owner owner = EntityLookupUtils.findOwnerByIdOrThrow(this.owners, ownerId);
 
 		Pet pet = owner.getPet(petId);
 		if (pet == null) {
