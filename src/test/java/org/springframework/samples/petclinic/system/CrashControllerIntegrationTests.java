@@ -48,7 +48,8 @@ import org.springframework.http.ResponseEntity;
  */
 // NOT Waiting https://github.com/spring-projects/spring-boot/issues/5574
 @SpringBootTest(webEnvironment = RANDOM_PORT,
-		properties = { "spring.web.error.include-message=ALWAYS", "management.endpoints.access.default=none" })
+		properties = { "spring.web.error.include-message=ALWAYS", "management.endpoints.access.default=none",
+				"spring.profiles.active=dev" })
 @AutoConfigureTestRestTemplate
 class CrashControllerIntegrationTests {
 
@@ -84,9 +85,10 @@ class CrashControllerIntegrationTests {
 		assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
 		assertThat(resp.getBody()).isNotNull();
 		// html:
-		assertThat(resp.getBody()).containsSubsequence("<body>", "<h2>", "Something happened...", "</h2>", "<p>",
-				"Expected:", "controller", "used", "to", "showcase", "what", "happens", "when", "an", "exception", "is",
-				"thrown", "</p>", "</body>");
+		assertThat(resp.getBody()).containsSubsequence("<body>", "<h2>", "Something happened...", "</h2>", "</body>");
+		// Exception message must NOT leak to the client
+		assertThat(resp.getBody())
+			.doesNotContain("Expected: controller used to showcase what happens when an exception is thrown");
 		// Not the whitelabel error page:
 		assertThat(resp.getBody()).doesNotContain("Whitelabel Error Page",
 				"This application has no explicit mapping for");

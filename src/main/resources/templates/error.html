@@ -14,8 +14,7 @@
     <span th:case="*" th:text="#{error.general}">An unexpected error occurred.</span>
   </p>
 
-  <!-- Exception message (for developers) -->
-  <p th:text="${message}">Exception message</p>
+  <p th:if="${#strings.isEmpty(message) == false and status == 404}" th:text="#{error.404}">The requested page was not found.</p>
 </body>
 
 </html>

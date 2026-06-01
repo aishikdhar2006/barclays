@@ -10,8 +10,10 @@ stringData:
   host: "demo-db"
   port: "5432"
   database: "petclinic"
-  username: "user"
-  password: "pass"
+  # IMPORTANT: Replace these with real credentials managed via a secrets manager
+  # (e.g. Vault, Sealed Secrets, or External Secrets Operator) before deploying to production.
+  username: "CHANGE_ME"
+  password: "CHANGE_ME"
 
 ---
 apiVersion: v1
